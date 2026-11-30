@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Architectural illustration of a steel industrial building">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#34424b"/><stop offset=".56" stop-color="#85949b"/><stop offset="1" stop-color="#c0b5a0"/></linearGradient>
+ <linearGradient id="wall" x2=".8" y2="1"><stop stop-color="#c2c5c1"/><stop offset="1" stop-color="#626c70"/></linearGradient>
+ <linearGradient id="side" x2="1" y2=".2"><stop stop-color="#323c43"/><stop offset="1" stop-color="#7a8485"/></linearGradient>
+ <linearGradient id="red" x2="0" y2="1"><stop stop-color="#c33a37"/><stop offset="1" stop-color="#681e22"/></linearGradient>
+ <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#88857e"/><stop offset="1" stop-color="#33373b"/></linearGradient>
+ <pattern id="ribs" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M2 0V12" stroke="#121c23" stroke-opacity=".38" stroke-width="1.8"/><path d="M5 0V12" stroke="#fff" stroke-opacity=".18"/></pattern>
+ <pattern id="doors" width="12" height="13" patternUnits="userSpaceOnUse"><path d="M0 1H12" stroke="#1e2629" stroke-width="1.5"/><path d="M0 3H12" stroke="#c4cdcf" stroke-opacity=".3"/></pattern>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".64" numOctaves="3" stitchTiles="stitch"/></filter>
+ <clipPath id="face"><path d="M452 365L1030 253 1030 688 452 737Z"/></clipPath>
+ <clipPath id="sideface"><path d="M1030 253L1515 415 1515 723 1030 688Z"/></clipPath>
+</defs>
+<path fill="url(#sky)" d="M0 0h1600v900H0z"/>
+<path d="M0 560L130 522 240 547 348 489 425 520 540 479 650 540 820 511 1040 539 1260 484 1450 534 1600 512V900H0Z" fill="#596268" opacity=".6"/>
+<path d="M0 667L1600 625V900H0Z" fill="url(#ground)"/>
+<path d="M452 737L1030 688 1515 723 1600 784 1160 829 386 781Z" fill="#22292e" opacity=".55"/>
+<path d="M452 365L1030 253 1515 415 962 457Z" fill="#303b43"/>
+<path d="M452 365L1030 253V688L452 737Z" fill="url(#wall)"/>
+<path d="M1030 253L1515 415V723L1030 688Z" fill="url(#side)"/>
+<g clip-path="url(#face)"><path fill="url(#ribs)" d="M440 230h610v520H440z"/><path d="M450 409L1040 310V352L450 443Z" fill="#e0e1d9" opacity=".55"/><path d="M450 684L1040 635V693L450 743Z" fill="#283337"/>
+<path d="M487 479L618 459V714L487 726Z" fill="#232d32"/><path d="M495 489L609 472V710L495 720Z" fill="#69777d"/><path d="M495 489L609 472V710L495 720Z" fill="url(#doors)"/>
+<path d="M645 456L795 432V701L645 715Z" fill="#1a2328"/><path d="M655 467L785 447V696L655 707Z" fill="#8b9698"/><path d="M655 467L785 447V696L655 707Z" fill="url(#doors)"/>
+<path d="M829 429L980 405V684L829 697Z" fill="#1c2529"/><path d="M840 440L969 420V679L840 690Z" fill="#5a666d"/><path d="M840 440L969 420V679L840 690Z" fill="url(#doors)"/>
+<path d="M448 365L1030 253V286L448 397Z" fill="url(#red)"/><path d="M452 365L1030 253" stroke="#d86a60" stroke-width="4"/>
+</g>
+<g clip-path="url(#sideface)"><path fill="url(#ribs)" d="M1030 250h495v500h-495z"/><path d="M1030 253L1515 415V444L1030 285Z" fill="url(#red)"/><path d="M1030 638L1515 684V723L1030 688Z" fill="#2a3338"/><path d="M1090 414L1262 458V541L1090 509Z" fill="#202e37" stroke="#a9b3b3" stroke-width="5"/><path d="M1175 437V525M1090 461L1262 500" stroke="#a7b1b1" stroke-width="4"/><path d="M1306 470L1433 504V573L1306 547Z" fill="#263740" stroke="#a5b1b5" stroke-width="4"/><path d="M1369 487V560" stroke="#a5b1b5" stroke-width="3"/><path d="M1392 603L1452 615V718L1392 713Z" fill="#1a262e" stroke="#9aa5a5" stroke-width="3"/>
+</g>
+<path d="M1030 253V688M452 365V737M1515 415V723" stroke="#b8c0be" stroke-width="5"/>
+<path d="M412 373L1030 247 1534 413" fill="none" stroke="#20272d" stroke-width="9"/>
+<path d="M80 900L555 760M450 900L752 755M1240 900L1110 731M1550 900L1380 748" fill="none" stroke="#b5aca0" stroke-opacity=".35" stroke-width="3"/>
+<path d="M0 0h1600v900H0z" filter="url(#grain)" opacity=".11" style="mix-blend-mode:soft-light"/>
+</svg>
