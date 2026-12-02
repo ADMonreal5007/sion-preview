@@ -1,39 +1,96 @@
-'use strict';
-const industries=[['Commercial','Retail, offices and other commercial spaces designed around how your business operates.'],['Aviation','Metal building options for hangars and aviation-related facilities.'],['Religious','Flexible building spaces for worship and community activities.'],['Industrial','Practical steel building solutions for production, warehousing and industrial operations.'],['Institutional','Metal building options for organizations and public-facing facilities.'],['Agricultural','Buildings for agricultural storage, equipment and working operations.']];
-const industryList=document.querySelector('#industry-list');
-industries.forEach(([name,description],i)=>{const el=document.createElement('div');el.className='industry-item';el.innerHTML=`<button type="button" aria-expanded="false" aria-controls="industry-${i}"><span class="index">0${i+1}</span><strong>${name}</strong><span class="plus" aria-hidden="true">+</span></button><p id="industry-${i}" hidden>${description}</p>`;industryList.append(el);const b=el.querySelector('button'),p=el.querySelector('p');b.addEventListener('click',()=>{const open=b.getAttribute('aria-expanded')==='true';industryList.querySelectorAll('button').forEach(other=>{other.setAttribute('aria-expanded','false');other.querySelector('.plus').textContent='+';document.getElementById(other.getAttribute('aria-controls')).hidden=true});if(!open){b.setAttribute('aria-expanded','true');b.querySelector('.plus').textContent='−';p.hidden=false}})});
-const projects=[['Steel framework','construction'],['Interior steel structure','construction'],['Red metal building','completed'],['Metal building exterior','completed'],['Multi-bay metal building','completed']];
-const gallery=document.getElementById('project-grid'),dialog=document.getElementById('lightbox');
-projects.forEach(([title,type],i)=>{const url=`assets/project-${i+1}.webp`;const el=document.createElement('button');el.type='button';el.className='project';el.dataset.type=type;el.innerHTML=`<div class="project-image" style="--photo:url('${url}')"><img src="${url}" alt="${title}" loading="lazy"><span class="zoom" aria-hidden="true">↗</span></div><div class="project-info"><strong>${title}</strong><small>${type==='construction'?'In progress':'Completed'}</small></div>`;gallery.append(el);el.addEventListener('click',()=>{document.getElementById('lightbox-image').src=url;document.getElementById('lightbox-image').alt=title;document.getElementById('lightbox-caption').textContent=title+' — original site preview';dialog.showModal()})});
-dialog.querySelector('.close').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
-document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});let count=0;gallery.querySelectorAll('.project').forEach(el=>{el.hidden=b.dataset.filter!=='all'&&el.dataset.type!==b.dataset.filter;if(!el.hidden)count++});document.querySelector('.gallery-count').textContent=String(count).padStart(2,'0')+' IMAGES'}));
-const menu=document.querySelector('.menu-toggle'),nav=document.querySelector('#nav-links');const closeMenu=()=>{menu.setAttribute('aria-expanded','false');nav.classList.remove('open')};menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));nav.classList.toggle('open',open)});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
-document.querySelectorAll('[data-service]').forEach(a=>a.addEventListener('click',()=>{document.querySelector('#service-select').value=a.dataset.service}));
-
-if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('js');const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('shown');observer.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.reveal').forEach(e=>observer.observe(e))}document.querySelector('#year').textContent=new Date().getFullYear();
-
-// A local file cannot supply the HTTP referrer YouTube requires. Keep direct links there.
-// On HTTP(S), insert the privacy-enhanced player only after the visitor requests playback.
-const hostedVideoPreview = /^https?:$/.test(window.location.protocol);
-document.querySelectorAll('.video-poster').forEach(poster=>{
-  const image=poster.querySelector('img');
-  const hideBrokenImage=()=>{image.hidden=true;image.style.display='none'};
-  image.addEventListener('error',hideBrokenImage);
-  if(image.complete&&!image.naturalWidth)hideBrokenImage();
-  if(!hostedVideoPreview)return;
-  poster.querySelector('.video-poster-label').textContent='Play testimonial';
-  poster.addEventListener('click',event=>{
-    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
-    event.preventDefault();
-    const player=document.createElement('iframe');
-    player.title=poster.dataset.videoTitle;
-    player.referrerPolicy='strict-origin-when-cross-origin';
-    player.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-    player.allowFullscreen=true;
-    const params=new URLSearchParams({autoplay:'1',rel:'0'});
-    if(poster.dataset.start)params.set('start',poster.dataset.start);
-    player.src='https://www.youtube-nocookie.com/embed/'+poster.dataset.videoId+'?'+params;
-    poster.replaceWith(player);
-    player.focus();
+"use strict";
+const menu=document.querySelector('.menu-toggle'),nav=document.querySelector('#main-nav');
+menu?.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open);nav.classList.toggle('is-open',!open);menu.textContent=open?'☰':'×';});
+const dialog = document.querySelector('#gallery-modal');
+if (dialog) {
+  const image = dialog.querySelector('img'), caption = dialog.querySelector('#gallery-caption');
+  const controls = dialog.querySelector('.gallery-controls'), prev = dialog.querySelector('.gallery-prev'), next = dialog.querySelector('.gallery-next'), counter = dialog.querySelector('.gallery-counter');
+  let items = [], index = 0;
+  function renderPhoto() {
+    const item = items[index]; if (!item) return;
+    image.src = item.dataset.photo; image.alt = item.querySelector('img')?.alt || '';
+    caption.textContent = item.dataset.caption || ''; controls.hidden = items.length < 2;
+    prev.disabled = index === 0; next.disabled = index === items.length - 1;
+    counter.textContent = `${index + 1} / ${items.length}`;
+  }
+  document.querySelectorAll('[data-photo]').forEach(el => el.addEventListener('click', () => {
+    items = el.dataset.gallery ? [...document.querySelectorAll('[data-photo]')].filter(item => item.dataset.gallery === el.dataset.gallery && !item.hidden) : [el];
+    index = items.indexOf(el); renderPhoto(); dialog.showModal(); dialog.querySelector('.close').focus();
+  }));
+  function move(delta) { if (index + delta < 0 || index + delta >= items.length) return; index += delta; renderPhoto(); }
+  prev.addEventListener('click', () => move(-1)); next.addEventListener('click', () => move(1));
+  dialog.addEventListener('keydown', e => {if (e.key === 'ArrowLeft') {e.preventDefault();move(-1);} if (e.key === 'ArrowRight') {e.preventDefault();move(1);}});
+  dialog.querySelector('.close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+}
+const stateFilter = document.querySelector('#state-filter');
+if (stateFilter) {
+  document.querySelector('.portfolio-filter').hidden = false;
+  stateFilter.addEventListener('change', () => {
+    let count=0;
+    document.querySelectorAll('#completed-grid [data-state]').forEach(card => {card.hidden = stateFilter.value !== 'all' && card.dataset.state !== stateFilter.value; if (!card.hidden) {count++; card.classList.remove('motion-pending');}});
+    document.querySelector('#filter-count').textContent = `${count} ${count === 1 ? 'project' : 'projects'}`;
   });
-});
+}
+document.querySelectorAll('[data-video]').forEach(el=>el.addEventListener('click',e=>{if(!['http:','https:'].includes(location.protocol))return;e.preventDefault();const iframe=document.createElement('iframe');iframe.src='https://www.youtube-nocookie.com/embed/'+el.dataset.video+'?autoplay=1';iframe.title=el.getAttribute('aria-label');iframe.referrerPolicy='strict-origin-when-cross-origin';iframe.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';iframe.allowFullscreen=true;el.replaceWith(iframe);}));
+document.querySelector('#bid-form')?.addEventListener('submit',e=>{e.preventDefault();document.querySelector('#bid-status').textContent='Preview validation passed. No bid request has been sent. Secure submissions will be enabled after hosting and form processing are approved.';});
+
+const bidForm=document.querySelector("#bid-form");if(bidForm){bidForm.querySelectorAll("fieldset").forEach(el=>el.disabled=false);bidForm.querySelector("button[type=submit]").disabled=false;}
+
+// V7: progressive motion enhancement; content remains visible without JS.
+(() => {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduce.matches || !('IntersectionObserver' in window)) return;
+  const selectors = [
+    '.about > *', '.section-top > *', '.split > *', '.service-grid > .service',
+    '.project-grid > .project', '.video-grid > .video-card', '.stats > .stat',
+    '.feature-list > div', '.photo-section > .eyebrow', '.photo-section > h2',
+    '.photo-section > p', '.text-section > h2', '.text-section > p',
+    '.bid-layout > aside', '.bid-layout > form', '.footer-inner > *'
+  ];
+  // Avoid nested animations, except for separate cards inside a revealed grid.
+  const candidates = [...new Set(document.querySelectorAll(selectors.join(',')))];
+  const set = new Set(candidates);
+  const targets = candidates.filter(el => {
+    if (el.matches('.feature-list') || el.matches('.project-grid') || el.matches('.service-grid') || el.matches('.video-grid')) return false;
+    let p = el.parentElement;
+    while (p && p !== document.body) {
+      if (set.has(p) && !p.matches('.feature-list,.project-grid,.service-grid,.video-grid')) return false;
+      p = p.parentElement;
+    }
+    return true;
+  });
+  const show = (el, immediate = false) => {
+    el.classList.remove('motion-pending');
+    if (!immediate && !reduce.matches) el.classList.add('motion-enter');
+    observer.unobserve(el);
+  };
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => { if (entry.isIntersecting) show(entry.target); });
+  }, {rootMargin: '0px 0px 40px 0px', threshold: 0});
+  const groups = new Map();
+  targets.forEach(el => {
+    // Do not hide already-visible content or content above a deep-linked section.
+    if (el.getBoundingClientRect().top <= window.innerHeight + 16) return;
+    const n = groups.get(el.parentElement) || 0;
+    groups.set(el.parentElement, n + 1);
+    el.style.setProperty('--motion-delay', `${(n % 3) * 85}ms`);
+    el.classList.add('motion-pending');
+    observer.observe(el);
+    el.addEventListener('focusin', () => show(el, true), {once:true});
+  });
+  const clear = () => { targets.forEach(el => {el.classList.remove('motion-pending','motion-enter');}); observer.disconnect(); };
+  reduce.addEventListener?.('change', e => {if(e.matches) clear();});
+  // Browser back/forward cache and print should never leave hidden sections.
+  window.addEventListener('pageshow', e => { if(e.persisted) clear(); });
+  window.addEventListener('beforeprint', clear);
+  const header = document.querySelector('.header');
+  if (header) {
+    const sentinel = document.createElement('div');
+    sentinel.setAttribute('aria-hidden','true');
+    sentinel.style.cssText='position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none';
+    document.body.append(sentinel);
+    const headerObserver = new IntersectionObserver(([entry]) => header.classList.toggle('is-scrolled', !entry.isIntersecting));
+    headerObserver.observe(sentinel);
+  }
+})();
