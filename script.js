@@ -6,6 +6,7 @@ if (dialog) {
   const image = dialog.querySelector('img'), caption = dialog.querySelector('#gallery-caption');
   const controls = dialog.querySelector('.gallery-controls'), prev = dialog.querySelector('.gallery-prev'), next = dialog.querySelector('.gallery-next'), counter = dialog.querySelector('.gallery-counter');
   let items = [], index = 0;
+  let opener = null;
   function renderPhoto() {
     const item = items[index]; if (!item) return;
     image.src = item.dataset.photo; image.alt = item.querySelector('img')?.alt || '';
@@ -14,13 +15,17 @@ if (dialog) {
     counter.textContent = `${index + 1} / ${items.length}`;
   }
   document.querySelectorAll('[data-photo]').forEach(el => el.addEventListener('click', () => {
-    items = el.dataset.gallery ? [...document.querySelectorAll('[data-photo]')].filter(item => item.dataset.gallery === el.dataset.gallery && !item.hidden) : [el];
+    // A slideshow must never cross a project boundary, even for projects in the same city.
+    opener = el;
+    const project = el.dataset.gallery;
+    items = project && project.startsWith('project-') ? [...document.querySelectorAll('[data-photo]')].filter(item => item.dataset.gallery === project && !item.hidden) : [el];
     index = items.indexOf(el); renderPhoto(); dialog.showModal(); dialog.querySelector('.close').focus();
   }));
   function move(delta) { if (index + delta < 0 || index + delta >= items.length) return; index += delta; renderPhoto(); }
   prev.addEventListener('click', () => move(-1)); next.addEventListener('click', () => move(1));
   dialog.addEventListener('keydown', e => {if (e.key === 'ArrowLeft') {e.preventDefault();move(-1);} if (e.key === 'ArrowRight') {e.preventDefault();move(1);}});
   dialog.querySelector('.close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => { image.removeAttribute('src'); opener?.focus(); });
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
 }
 const stateFilter = document.querySelector('#state-filter');
@@ -33,9 +38,7 @@ if (stateFilter) {
   });
 }
 document.querySelectorAll('[data-video]').forEach(el=>el.addEventListener('click',e=>{if(!['http:','https:'].includes(location.protocol))return;e.preventDefault();const iframe=document.createElement('iframe');iframe.src='https://www.youtube-nocookie.com/embed/'+el.dataset.video+'?autoplay=1';iframe.title=el.getAttribute('aria-label');iframe.referrerPolicy='strict-origin-when-cross-origin';iframe.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';iframe.allowFullscreen=true;el.replaceWith(iframe);}));
-document.querySelector('#bid-form')?.addEventListener('submit',e=>{e.preventDefault();document.querySelector('#bid-status').textContent='Preview validation passed. No bid request has been sent. Secure submissions will be enabled after hosting and form processing are approved.';});
 
-const bidForm=document.querySelector("#bid-form");if(bidForm){bidForm.querySelectorAll("fieldset").forEach(el=>el.disabled=false);bidForm.querySelector("button[type=submit]").disabled=false;}
 
 // V7: progressive motion enhancement; content remains visible without JS.
 (() => {
